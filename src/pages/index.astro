@@ -1,0 +1,117 @@
+---
+import Base from "../layouts/Base.astro";
+import SearchBox from "../components/SearchBox.astro";
+import ErrorCard from "../components/ErrorCard.astro";
+import { getCommonErrors, getStats } from "../lib/db";
+
+const stats = getStats();
+const common = getCommonErrors(9);
+---
+
+<Base>
+  <section class="hero">
+    <p class="kicker">{stats.total.toLocaleString()} compiler diagnostics, demystified</p>
+    <h1>Look up any <span class="hl">TypeScript</span> error.</h1>
+    <p class="lead">
+      Paste a code like <code>TS2322</code> or search the message. Every error
+      gets a plain-English explanation, a fix, and the broken &amp; fixed code
+      side by side.
+    </p>
+    <div class="hero-search">
+      <SearchBox autofocus={true} />
+    </div>
+    <div class="hero-stats">
+      <span><strong>{stats.total.toLocaleString()}</strong> errors indexed</span>
+      <span class="sep">·</span>
+      <span><strong>{stats.authored}</strong> fully explained</span>
+      <span class="sep">·</span>
+      <a href="/errors">Browse the catalog →</a>
+    </div>
+  </section>
+
+  <h2 class="section-title">Most common errors</h2>
+  <div class="grid">
+    {common.map((error) => <ErrorCard error={error} />)}
+  </div>
+
+  <h2 class="section-title">How it works</h2>
+  <div class="grid info-grid">
+    <div class="info">
+      <h3>1 · Search</h3>
+      <p class="muted">Fuzzy-match across every TypeScript diagnostic code and message.</p>
+    </div>
+    <div class="info">
+      <h3>2 · Understand</h3>
+      <p class="muted">Read a humanized description of what the compiler is actually complaining about.</p>
+    </div>
+    <div class="info">
+      <h3>3 · Fix</h3>
+      <p class="muted">Compare the broken code with a working fix — with real squiggles, powered by Twoslash.</p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .hero {
+    text-align: center;
+    padding: 3.5rem 0 1rem;
+  }
+  .kicker {
+    color: var(--ts-blue-bright);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0 0 0.6rem;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 6vw, 3.4rem);
+    margin: 0 0 1rem;
+  }
+  .hero h1 .hl {
+    color: var(--ts-blue-bright);
+  }
+  .hero .lead {
+    max-width: 620px;
+    margin: 0 auto 2rem;
+  }
+  .hero code {
+    font-family: var(--font-mono);
+    background: var(--ts-navy-3);
+    border: 1px solid var(--ts-border);
+    border-radius: 5px;
+    padding: 0.05rem 0.35rem;
+    font-size: 0.9em;
+    color: var(--ts-blue-bright);
+  }
+  .hero-search {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .hero-stats {
+    margin-top: 1.5rem;
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    display: flex;
+    gap: 0.6rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .hero-stats strong {
+    color: var(--text);
+  }
+  .hero-stats .sep {
+    color: var(--text-faint);
+  }
+  .info-grid .info {
+    background: transparent;
+    border: 1px solid var(--ts-border-soft);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.2rem;
+  }
+  .info h3 {
+    margin: 0 0 0.4rem;
+    color: var(--ts-blue-bright);
+    font-size: 1rem;
+  }
+</style>

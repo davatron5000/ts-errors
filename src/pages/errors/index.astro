@@ -1,0 +1,112 @@
+---
+import Base from "../../layouts/Base.astro";
+import ErrorCard from "../../components/ErrorCard.astro";
+import { getAllErrors, getStats } from "../../lib/db";
+
+const errors = getAllErrors();
+const stats = getStats();
+---
+
+<Base title="Catalog — every TypeScript error">
+  <section class="cat-head">
+    <h1>The catalog</h1>
+    <p class="lead">
+      Every one of the {stats.total.toLocaleString()} TypeScript compiler
+      diagnostics. {stats.authored} are fully explained so far.
+    </p>
+    <div class="cat-controls">
+      <input
+        type="search"
+        id="filter"
+        placeholder="Filter this list (code or message)…"
+        autocomplete="off"
+      />
+      <label class="toggle">
+        <input type="checkbox" id="only-explained" />
+        Explained only
+      </label>
+    </div>
+  </section>
+
+  <div class="grid" id="catalog">
+    {
+      errors.map((error) => (
+        <div
+          class="cat-item"
+          data-text={`${error.ts_code} ${error.message}`.toLowerCase()}
+          data-authored={error.authored}
+        >
+          <ErrorCard error={error} />
+        </div>
+      ))
+    }
+  </div>
+  <p class="muted" id="no-results" hidden>No errors match your filter.</p>
+</Base>
+
+<style>
+  .cat-head {
+    padding: 2rem 0 1rem;
+  }
+  .cat-head h1 {
+    font-size: 2.2rem;
+    margin: 0 0 0.5rem;
+  }
+  .cat-controls {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-top: 1.25rem;
+    flex-wrap: wrap;
+  }
+  #filter {
+    flex: 1;
+    min-width: 240px;
+    background: var(--bg-elev);
+    border: 1px solid var(--ts-border);
+    border-radius: var(--radius);
+    padding: 0.7rem 1rem;
+    color: var(--text);
+    font-size: 1rem;
+    font-family: var(--font-sans);
+    outline: none;
+  }
+  #filter:focus {
+    border-color: var(--ts-blue);
+  }
+  .toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    user-select: none;
+    cursor: pointer;
+  }
+</style>
+
+<script>
+  const filter = document.getElementById("filter") as HTMLInputElement;
+  const only = document.getElementById("only-explained") as HTMLInputElement;
+  const items = Array.from(
+    document.querySelectorAll<HTMLElement>(".cat-item")
+  );
+  const noResults = document.getElementById("no-results") as HTMLElement;
+
+  function apply() {
+    const q = filter.value.trim().toLowerCase();
+    const explainedOnly = only.checked;
+    let visible = 0;
+    for (const el of items) {
+      const text = el.dataset.text || "";
+      const authored = el.dataset.authored === "1";
+      const ok = (!q || text.includes(q)) && (!explainedOnly || authored);
+      el.hidden = !ok;
+      if (ok) visible++;
+    }
+    noResults.hidden = visible !== 0;
+  }
+
+  filter.addEventListener("input", apply);
+  only.addEventListener("change", apply);
+</script>

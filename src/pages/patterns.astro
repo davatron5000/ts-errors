@@ -1,0 +1,67 @@
+---
+import Base from "../layouts/Base.astro";
+import { Code } from "astro-expressive-code/components";
+import Database from "better-sqlite3";
+import { join } from "node:path";
+
+const db = new Database(join(process.cwd(), "data", "errors.db"), {
+  readonly: true,
+});
+const patterns = db
+  .prepare("SELECT * FROM patterns ORDER BY id")
+  .all() as { id: string; name: string; description: string; snippet: string }[];
+db.close();
+---
+
+<Base title="Example patterns — ts-errors">
+  <section class="p-head">
+    <h1>Example patterns</h1>
+    <p class="lead">
+      To keep examples consistent and easy to scan, the same handful of named
+      types and values are reused across the catalog. When you author a new
+      error, reach for one of these before inventing a new shape.
+    </p>
+  </section>
+
+  <div class="patterns">
+    {
+      patterns.map((p) => (
+        <div class="pattern-card">
+          <h2>{p.name}</h2>
+          <p class="muted">{p.description}</p>
+          <Code code={p.snippet} lang="ts" />
+        </div>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .p-head {
+    padding: 2rem 0 1rem;
+  }
+  .p-head h1 {
+    font-size: 2.2rem;
+    margin: 0 0 0.5rem;
+  }
+  .patterns {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    margin-top: 1rem;
+  }
+  .pattern-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--ts-border-soft);
+    border-radius: var(--radius);
+    padding: 1.2rem 1.3rem;
+  }
+  .pattern-card h2 {
+    margin: 0 0 0.3rem;
+    color: var(--ts-blue-bright);
+    font-size: 1.2rem;
+  }
+  .pattern-card p {
+    margin: 0 0 0.8rem;
+  }
+</style>

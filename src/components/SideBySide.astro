@@ -1,0 +1,34 @@
+---
+import { Code } from "astro-expressive-code/components";
+import type { Example } from "../lib/db";
+
+interface Props {
+  broken: Example | undefined;
+  fixed: Example | undefined;
+}
+const { broken, fixed } = Astro.props;
+const lang = (broken?.lang || fixed?.lang || "ts") as string;
+---
+
+<div class="sxs">
+  <div>
+    <div class="sxs-label broken"><span class="dot"></span> The problem</div>
+    {
+      broken ? (
+        <Code code={broken.code} lang={lang} meta="twoslash" />
+      ) : (
+        <p class="muted">No example yet.</p>
+      )
+    }
+  </div>
+  <div>
+    <div class="sxs-label fixed"><span class="dot"></span> The fix</div>
+    {
+      fixed ? (
+        <Code code={fixed.code} lang={lang} meta="twoslash" />
+      ) : (
+        <p class="muted">No example yet.</p>
+      )
+    }
+  </div>
+</div>

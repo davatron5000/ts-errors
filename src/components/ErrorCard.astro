@@ -1,0 +1,25 @@
+---
+import type { TsError } from "../lib/db";
+
+interface Props {
+  error: TsError;
+}
+const { error } = Astro.props;
+// Strip placeholder slots like {0} for a cleaner card title.
+const cleanMessage = error.message.replace(/\{\d+\}/g, "…");
+---
+
+<a class="card" href={`/errors/${error.slug}`}>
+  <div class="card-head">
+    <span class="code-pill">{error.ts_code}</span>
+    {
+      error.authored ? (
+        <span class="tag-authored">explained</span>
+      ) : (
+        <span class="tag-stub">stub</span>
+      )
+    }
+  </div>
+  <h3>{cleanMessage}</h3>
+  {error.summary && <p>{error.summary.slice(0, 130)}{error.summary.length > 130 ? "…" : ""}</p>}
+</a>

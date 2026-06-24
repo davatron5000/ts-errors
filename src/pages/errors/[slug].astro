@@ -1,0 +1,188 @@
+---
+import Base from "../../layouts/Base.astro";
+import SideBySide from "../../components/SideBySide.astro";
+import { Code } from "astro-expressive-code/components";
+import {
+  getAllErrors,
+  getErrorBySlug,
+  getExamples,
+  getPattern,
+} from "../../lib/db";
+
+export function getStaticPaths() {
+  return getAllErrors().map((e) => ({ params: { slug: e.slug } }));
+}
+
+const { slug } = Astro.params;
+const error = getErrorBySlug(slug!);
+if (!error) {
+  return Astro.redirect("/errors");
+}
+
+const examples = getExamples(error.code);
+const broken = examples.find((e) => e.kind === "broken");
+const fixed = examples.find((e) => e.kind === "fixed");
+const patternId = broken?.pattern_id || fixed?.pattern_id || null;
+const pattern = patternId ? getPattern(patternId) : undefined;
+
+const displayMessage = error.message.replace(/\{\d+\}/g, "…");
+const docsUrl = `https://typescript.tv/errors/#ts${error.code}`;
+---
+
+<Base
+  title={`${error.ts_code}: ${displayMessage}`}
+  description={error.summary || displayMessage}
+>
+  <article class="detail">
+    <a class="back" href="/errors">← Back to catalog</a>
+
+    <header class="detail-head">
+      <div class="detail-pills">
+        <span class="code-pill">{error.ts_code}</span>
+        <span class="cat-pill">{error.category}</span>
+        {
+          error.authored ? (
+            <span class="tag-authored">explained</span>
+          ) : (
+            <span class="tag-stub">stub</span>
+          )
+        }
+      </div>
+      <h1 class="msg">{displayMessage}</h1>
+      <p class="official">
+        Official message: <code>{error.message}</code>
+      </p>
+    </header>
+
+    {
+      error.authored ? (
+        <>
+          <section class="block">
+            <h2>What it means</h2>
+            <p>{error.summary}</p>
+          </section>
+
+          <section class="block">
+            <h2>How to fix it</h2>
+            <p>{error.fix}</p>
+          </section>
+
+          <section class="block">
+            <h2>See it in action</h2>
+            <SideBySide broken={broken} fixed={fixed} />
+            <p class="hint muted">
+              Hover the underlined code to read the compiler's own message.
+            </p>
+          </section>
+
+          {pattern && (
+            <section class="block pattern">
+              <h2>Example pattern: {pattern.name}</h2>
+              <p class="muted">{pattern.description}</p>
+              <Code code={pattern.snippet} lang="ts" />
+            </section>
+          )}
+        </>
+      ) : (
+        <section class="block stub-note">
+          <h2>Not explained yet</h2>
+          <p class="muted">
+            This diagnostic is in the index, but a humanized explanation and
+            example haven't been written yet. The official compiler message is
+            shown above.
+          </p>
+          <p class="muted">
+            Want to help? Run <code>npm run author</code> to add a description,
+            fix, and side-by-side example for this error.
+          </p>
+        </section>
+      )
+    }
+
+    <footer class="detail-foot">
+      <a href={docsUrl} rel="noopener">Search the web for {error.ts_code} →</a>
+    </footer>
+  </article>
+</Base>
+
+<style>
+  .detail {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 1.5rem 0 0;
+  }
+  .back {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+  }
+  .detail-head {
+    margin: 1rem 0 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--ts-border-soft);
+  }
+  .detail-pills {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.8rem;
+  }
+  .cat-pill {
+    font-size: 0.8rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--ts-border-soft);
+    color: var(--text-dim);
+  }
+  .msg {
+    font-size: clamp(1.5rem, 4vw, 2.1rem);
+    margin: 0.2rem 0 0.8rem;
+  }
+  .official {
+    color: var(--text-faint);
+    font-size: 0.9rem;
+  }
+  .official code,
+  .stub-note code {
+    font-family: var(--font-mono);
+    background: var(--ts-navy-3);
+    border: 1px solid var(--ts-border);
+    border-radius: 5px;
+    padding: 0.05rem 0.35rem;
+    color: var(--ts-blue-bright);
+    font-size: 0.9em;
+  }
+  .block {
+    margin: 2rem 0;
+  }
+  .block h2 {
+    font-size: 1.15rem;
+    margin: 0 0 0.6rem;
+    color: var(--ts-blue-bright);
+  }
+  .block p {
+    margin: 0;
+    font-size: 1.02rem;
+    color: var(--text);
+  }
+  .hint {
+    margin-top: 0.8rem !important;
+    font-size: 0.88rem !important;
+  }
+  .pattern {
+    background: var(--bg-elev);
+    border: 1px solid var(--ts-border-soft);
+    border-radius: var(--radius);
+    padding: 1.2rem 1.3rem;
+  }
+  .stub-note {
+    background: var(--bg-elev);
+    border: 1px solid var(--ts-border-soft);
+    border-radius: var(--radius);
+    padding: 1.3rem 1.4rem;
+  }
+  .detail-foot {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--ts-border-soft);
+  }
+</style>

@@ -1,0 +1,52 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const {
+  title = "ts-errors — Look up any TypeScript error",
+  description = "A searchable catalog of every TypeScript compiler error, with humanized explanations and side-by-side broken/fixed code examples.",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a href="/" class="brand">
+          <span class="ts-badge">TS</span>
+          <span>ts-errors</span>
+        </a>
+        <nav class="nav">
+          <a href="/errors">Catalog</a>
+          <a href="/patterns">Patterns</a>
+          <a
+            href="https://github.com/davatron5000/ts-errors"
+            rel="noopener">GitHub</a
+          >
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        Not affiliated with Microsoft. Diagnostic messages sourced from the
+        TypeScript compiler · Built with Astro + Twoslash.
+      </div>
+    </footer>
+  </body>
+</html>
